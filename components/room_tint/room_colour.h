@@ -19,16 +19,22 @@ constexpr Point MEASURED[] = {{1.549f, 2700}, {1.460f, 3000}, {1.285f, 3500}, {1
 
 // Fewer pixels than this say no colour. The camera's own white balance asks for as many.
 constexpr float ENOUGH_PIXELS = 2000;
-// Light warmer than about 2400 K falls outside what the image processor counts as white, so hardly a pixel is left. Those
-// few still lean this far to red (1.55 at 2200 K), which the noise of a dim room does not (1.41 at most).
-constexpr float VERY_WARM_RATIO = 1.48f;
+// Light warmer than about 2400 K falls outside what the image processor counts as white, so few pixels are left. Those
+// few still lean to red: 1.55 at 2200 K, and 1.47 to 1.53 in a living room with lamps of 2150 to 2540 K (250 to 850
+// pixels). The noise of a dim room comes near that too (1.41 at most), but with a pixel or two: with so few, only a
+// strong lean counts.
+constexpr float A_FEW_PIXELS = 100;
+constexpr float VERY_WARM_RATIO = 1.40f, VERY_WARM_RATIO_HARDLY_A_PIXEL = 1.48f;
 constexpr float VERY_WARM_K = 2500;
 
 // The colour temperature, or 0 when this light says nothing about it.
 inline float kelvin_of(const RoomLight &light) {
   if (light.green == 0 || light.blue == 0) return 0;
   const float ratio = light.red_ratio() / light.blue_ratio();
-  if (light.pixels() < ENOUGH_PIXELS) return ratio >= VERY_WARM_RATIO ? VERY_WARM_K : 0;
+  if (light.pixels() < ENOUGH_PIXELS) {
+    const float least = light.pixels() < A_FEW_PIXELS ? VERY_WARM_RATIO_HARDLY_A_PIXEL : VERY_WARM_RATIO;
+    return ratio >= least ? VERY_WARM_K : 0;
+  }
   if (ratio >= MEASURED[0].ratio) return MEASURED[0].kelvin;
   for (size_t i = 1; i < sizeof(MEASURED) / sizeof(MEASURED[0]); i++) {
     const Point &warm = MEASURED[i - 1], &cool = MEASURED[i];

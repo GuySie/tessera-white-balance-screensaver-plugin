@@ -43,6 +43,11 @@ int main() {
 
   // Very warm light leaves a few pixels, all red; a dim room a few of noise; the dark none.
   expect(kelvin_of(seen(.8894f, .5747f, 19)) == VERY_WARM_K, "2200 K is very warm");
+  // A living room at night, lamps of 2150 to 2540 K: earlier and later that evening.
+  expect(kelvin_of(seen(.8730f, .5690f, 647)) == VERY_WARM_K && kelvin_of(seen(.8610f, .5838f, 420)) == VERY_WARM_K &&
+             kelvin_of(seen(.8601f, .5850f, 438)) == VERY_WARM_K,
+         "a living room at night is very warm");
+  expect(kelvin_of(seen(.7410f, .5666f, 500)) == 0, "a few pixels of 3500 K are not very warm");
   expect(kelvin_of(seen(.8526f, .6093f, 2)) == 0 && kelvin_of(seen(.8350f, .6249f, 1)) == 0, "a dim room says nothing");
   expect(kelvin_of(seen(.5800f, .9000f, 50)) == 0, "a few cool pixels are not very warm");
   expect(kelvin_of(RoomLight{}) == 0 && kelvin_of(seen(0, 0, 0)) == 0, "no pixels, no colour");
@@ -88,6 +93,12 @@ int main() {
   expect(std::fabs(room.kelvin() - 6500) < 5, "a new start after a long pause");
   room.add(warm, now += 300000);
   expect(room.kelvin() > 5000, "one reading after a short pause is not the whole change");
+
+  // Daylight, then that living room: the tint of the day does not stay.
+  RoomColour day;
+  for (int i = 0; i < 100; i++) day.add(cool, now += 5000);
+  for (int i = 0; i < 60; i++) day.add(seen(.8610f, .5838f, 420), now += 5000);
+  expect(day.kelvin() < 2700, "warm five minutes after the daylight went");
 
   // A steady light, with the noise seen, does not redraw.
   RoomColour steady;

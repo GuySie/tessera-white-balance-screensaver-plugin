@@ -2,7 +2,7 @@
 # it, or as the screen's camera sees the room. The photo is the step's own (`backdrop: true`), so Tessera keeps the
 # albums, the order and the timing.
 id: room_tint
-version: 0.3.0
+version: 0.3.1
 api: "0.20"
 icon: image
 maintainer: GuySie

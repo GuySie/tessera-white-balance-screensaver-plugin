@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+- Fixed: under very warm lamps, **Follow the room's light** could take the light for unreadable and keep an older colour,
+  such as that of daylight.
+
 ## 0.3.0
 - New: **Follow the room's light**. The screen's camera sets the warmth of the tint, slowly; you still set the strength.
   Off until you turn it on. It needs the plugin Screen camera.
