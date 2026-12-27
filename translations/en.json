@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {},
+  "app": {
+    "name": "Room tint",
+    "summary": "Your screensaver photos in a warm or cool tint, to match the light in the room.",
+    "saver_name": "Room tint",
+    "saver_example": "A photo over the whole glass, a little warmer",
+    "warmth": "Warmth",
+    "warmth_hint": "Above 0 warmer, like lamplight; below 0 cooler, like daylight in the shade. 0 is no tint.",
+    "strength": "Strength",
+    "strength_hint": "How far the photo goes to that light. 0 % is no tint.",
+    "part_measure": "Measure redraw",
+    "part_measure_hint": "A test tool: sensors in Home Assistant for what the tint costs this screen. The photo flashes every 30 seconds."
+  }
+}

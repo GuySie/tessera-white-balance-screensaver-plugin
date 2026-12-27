@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "name": "Nederlands"
+  },
+  "screen": {},
+  "app": {
+    "name": "Kamertint",
+    "summary": "Je schermbeveiligingsfoto's in een warme of koele tint, passend bij het licht in de kamer.",
+    "saver_name": "Kamertint",
+    "saver_example": "Een foto over het hele scherm, iets warmer",
+    "warmth": "Warmte",
+    "warmth_hint": "Boven 0 warmer, zoals lamplicht; onder 0 koeler, zoals daglicht in de schaduw. 0 is geen tint.",
+    "strength": "Sterkte",
+    "strength_hint": "Hoe ver de foto naar dat licht toe gaat. 0 % is geen tint.",
+    "part_measure": "Hertekenen meten",
+    "part_measure_hint": "Een testhulp: sensoren in Home Assistant voor wat de tint dit scherm kost. De foto flitst elke 30 seconden."
+  }
+}

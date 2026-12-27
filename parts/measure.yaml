@@ -1,0 +1,12 @@
+# The part "Measure redraw": while the tint is on the glass, the whole glass is drawn twice every 30 seconds, without the
+# tint and with it, and what each took goes to Home Assistant. The photo flashes untinted for a moment each time.
+room_tint:
+  measure:
+    plain_time:
+      name: "Room tint redraw without tint"
+    tinted_time:
+      name: "Room tint redraw with tint"
+    plain_psram:
+      name: "Room tint PSRAM without tint"
+    tinted_psram:
+      name: "Room tint PSRAM with tint"

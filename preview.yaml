@@ -1,0 +1,17 @@
+# What tools/preview.py shows (docs/PREVIEW.md, "Screensavers"): the same photo in a few tints.
+savers:
+  - saver: tint
+    name: Warm
+    picture: preview/photo.png
+  - saver: tint
+    name: Warmest
+    options: { warmth: 100, strength: 100 }
+    picture: preview/photo.png
+  - saver: tint
+    name: Coolest
+    options: { warmth: -100, strength: 100 }
+    picture: preview/photo.png
+  - saver: tint
+    name: No tint
+    options: { strength: 0 }
+    picture: preview/photo.png

@@ -1,0 +1,32 @@
+# Room tint: a face of the screensaver's photos that tints them towards the light of the room. This version is the
+# manual one: a person sets how warm and how strong. The photo is the step's own (`backdrop: true`), so Tessera keeps the
+# albums, the order and the timing.
+id: room_tint
+version: 0.1.0
+api: "0.14"
+icon: image
+maintainer: GuySie
+license: MIT
+stage: beta
+topics: [photos]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 4
+
+savers:
+  - id: tint
+    name: saver_name
+    icon: image
+    step: photos
+    # One LVGL object over the photo.
+    memory: 200
+    backdrop: true
+    example: saver_example
+    options:
+      - { id: warmth, kind: number, min: -100, max: 100, step: 5, default: 40, label: warmth, hint: warmth_hint }
+      - { id: strength, kind: number, min: 0, max: 100, step: 5, unit: "%", default: 60, label: strength, hint: strength_hint }
+
+# A test tool, off: what the tint costs this screen, as sensors in Home Assistant (README.md, "Measure what it costs").
+parts:
+  - { id: measure, file: parts/measure.yaml, label: part_measure, hint: part_measure_hint, flash_kb: 4, default: false }
