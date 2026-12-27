@@ -5,20 +5,27 @@
 #include <esp_heap_caps.h>
 #include <esp_timer.h>
 #endif
-#ifdef USE_ROOM_TINT_LIGHT
+#ifdef USE_ROOM_TINT_CAMERA
 #include <esp_video_isp_pipeline.h>
 #endif
+#include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
 namespace esphome::room_tint {
 
 namespace ui = tessera::ui;
 
+// A face that follows the room draws the photo anew at most this often: it takes the glass a good half second.
+static constexpr uint32_t REDRAW_MS = 60000;
+
 // A face of the screensaver's photos: the step's own photo under it (`backdrop: true`), and one block over the whole
 // glass that LVGL multiplies the photo by. Black stays black and nothing gets lighter.
 class TintSaver : public tessera::Saver {
  public:
   explicit TintSaver(RoomTint *plugin) : plugin_(plugin) {}
+  ~TintSaver() override {
+    if (follow_) plugin_->follow(false);
+  }
 
   void show(const tessera::SaverContext &c) override {
     glass_ = c.parent;
@@ -28,24 +35,44 @@ class TintSaver : public tessera::Saver {
     // Square corners: a block that fills its layer whole lets LVGL draw it in RGB565, without an alpha channel.
     lv_obj_set_style_radius(tint_, 0, 0);
     lv_obj_set_style_blend_mode(tint_, LV_BLEND_MODE_MULTIPLY, 0);
-    paint_(tint_of(kelvin_of(c.options["warmth"] | 40.0f), c.options["strength"] | 60.0f));
+    warmth_ = c.options["warmth"] | 40.0f;
+    strength_ = c.options["strength"] | 60.0f;
+    follow_ = c.options["follow"] | false;
+    if (follow_) plugin_->follow(true);
+    paint_(wanted_());
   }
 
-#ifdef USE_ROOM_TINT_MEASURE
   void on_tick(uint32_t) override {
+    if (follow_ && millis() - painted_ms_ >= REDRAW_MS) {
+      const Rgb colour = wanted_();
+      if (colour.differs(painted_)) paint_(colour);
+    }
+#ifdef USE_ROOM_TINT_MEASURE
     if (++ticks_ % 30 == 10 && !lv_obj_has_flag(tint_, LV_OBJ_FLAG_HIDDEN)) plugin_->measure(glass_, tint_);
-  }
 #endif
+  }
 
  private:
+  // The person's own warmth, also while the room's light is not known.
+  Rgb wanted_() const {
+    const bool room = follow_ && plugin_->room().known();
+    return tint_of(room ? plugin_->room().kelvin() : kelvin_of(warmth_), strength_);
+  }
+
   void paint_(const Rgb &colour) {
+    painted_ = colour;
+    painted_ms_ = millis();
     // The room's light is no role of the theme: the one colour here that is worked out.
     lv_obj_set_style_bg_color(tint_, lv_color_make(colour.r, colour.g, colour.b), 0);
     // No tint: no block, so the photo costs what it costs without the plugin.
     lv_obj_set_flag(tint_, LV_OBJ_FLAG_HIDDEN, colour.none());
   }
 
-  [[maybe_unused]] RoomTint *plugin_;
+  RoomTint *plugin_;
+  float warmth_ = 0, strength_ = 0;
+  bool follow_ = false;
+  Rgb painted_;
+  uint32_t painted_ms_ = 0;
   [[maybe_unused]] uint32_t ticks_ = 0;
   lv_obj_t *glass_{}, *tint_{};
 };
@@ -82,50 +109,72 @@ void RoomTint::measure(lv_obj_t *glass, lv_obj_t *tint) {
 }
 #endif
 
-#ifdef USE_ROOM_TINT_LIGHT
-// The light goes to Home Assistant this often, as the mean of the samples since the last time.
-static constexpr uint32_t PUBLISH_MS = 5000;
+#ifdef USE_ROOM_TINT_CAMERA
+// One reading of the light is the mean of this long.
+static constexpr uint32_t LIGHT_MS = 5000;
 // No sample for this long: the camera rests.
 static constexpr uint32_t STALE_MS = 10000;
 
-// A few samples a second of what the image processor already counts for the camera's own white balance. It only comes while
-// something else runs the camera (Screen camera's light level and motion, its video, a picture): this never starts it.
+// A few samples a second of what the image processor already counts for the camera's own white balance. They only come
+// while something else runs the camera (Screen camera's light level and motion, its video, a picture): this never starts it.
 void RoomTint::on_interval(uint32_t now_ms) {
+#ifdef USE_ROOM_TINT_LIGHT
+  constexpr bool logging = true;
+#else
+  constexpr bool logging = false;
+#endif
+  // Nobody asks for the light: the camera is not read.
+  if (following_ == 0 && !logging) {
+    if (asked_) esp_video_isp_pipeline_stop_dump_stats();
+    asked_ = false;
+    if (sensing_) rest_();
+    return;
+  }
   // Large for the loop's stack, and used by this one task only.
   static esp_video_isp_stats_t stats;
   // Waits for nothing: the queue holds the first frame since the last look, or none.
   const esp_err_t result = esp_video_isp_pipeline_dump_stats(&stats, 0);
   if (result == ESP_ERR_INVALID_STATE) {
     // No queue yet, or the camera started anew without it. Refused while the camera is not set up.
-    esp_video_isp_pipeline_start_dump_stats(1);
+    asked_ = esp_video_isp_pipeline_start_dump_stats(1) == ESP_OK;
   } else if (result == ESP_OK && (stats.flags & ESP_VIDEO_ISP_STATS_FLAG_AWB)) {
     const auto &white = stats.awb.awb_result;
     light_.add(white.white_patch_num, white.sum_r, white.sum_g, white.sum_b);
     last_sample_ms_ = now_ms;
     if (!sensing_) {
       sensing_ = true;
-      last_publish_ms_ = now_ms;
+      last_light_ms_ = now_ms;
       tessera::capturing(this, tessera::Capture::SENSING, true);
     }
   }
   if (!sensing_) return;
   if (now_ms - last_sample_ms_ >= STALE_MS) {
-    sensing_ = false;
-    tessera::capturing(this, tessera::Capture::SENSING, false);
-    light_ = {};
-    publish_light_();  // unknown
-  } else if (light_.frames > 0 && now_ms - last_publish_ms_ >= PUBLISH_MS) {
-    last_publish_ms_ = now_ms;
+    rest_();
+  } else if (light_.frames > 0 && now_ms - last_light_ms_ >= LIGHT_MS) {
+    last_light_ms_ = now_ms;
+    room_.add(light_, now_ms);
     publish_light_();
     light_ = {};
   }
 }
 
+// The camera is not read any more. The room keeps its last colour.
+void RoomTint::rest_() {
+  sensing_ = false;
+  tessera::capturing(this, tessera::Capture::SENSING, false);
+  light_ = {};
+  publish_light_();  // unknown
+}
+
 void RoomTint::publish_light_() {
-  ESP_LOGD(TAG, "Room light: red %.3f, blue %.3f, %.0f pixels", light_.red_ratio(), light_.blue_ratio(), light_.pixels());
+  ESP_LOGD(TAG, "Room light: red %.3f, blue %.3f, %.0f pixels; the room %.0f K", light_.red_ratio(), light_.blue_ratio(),
+           light_.pixels(), room_.kelvin());
+#ifdef USE_ROOM_TINT_LIGHT
   red_->publish_state(light_.red_ratio());
   blue_->publish_state(light_.blue_ratio());
   pixels_->publish_state(light_.pixels());
+  temperature_->publish_state(room_.kelvin());
+#endif
 }
 #endif
 

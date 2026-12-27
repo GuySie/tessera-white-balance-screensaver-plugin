@@ -1,8 +1,8 @@
-# Room tint: a face of the screensaver's photos that tints them towards the light of the room. This version is the
-# manual one: a person sets how warm and how strong. The photo is the step's own (`backdrop: true`), so Tessera keeps the
+# Room tint: a face of the screensaver's photos that tints them towards the light of the room: as warm as a person sets
+# it, or as the screen's camera sees the room. The photo is the step's own (`backdrop: true`), so Tessera keeps the
 # albums, the order and the timing.
 id: room_tint
-version: 0.2.0
+version: 0.3.0
 api: "0.20"
 icon: image
 maintainer: GuySie
@@ -24,11 +24,13 @@ savers:
     backdrop: true
     example: saver_example
     options:
+      - { id: follow, kind: toggle, default: false, label: follow, hint: follow_hint }
       - { id: warmth, kind: number, min: -100, max: 100, step: 5, default: 40, label: warmth, hint: warmth_hint }
       - { id: strength, kind: number, min: 0, max: 100, step: 5, unit: "%", default: 60, label: strength, hint: strength_hint }
 
-# Test tools, off: what the tint costs this screen, and the colour of the light its camera sees, as sensors in Home
+# The room's light, for the option `follow`, on a screen with a camera. Then two test tools, off: what the tint costs this screen, and the colour of the light its camera sees, as sensors in Home
 # Assistant (README.md, "Measure what it costs" and "Log the room's light").
 parts:
+  - { id: follow, file: parts/follow.yaml, label: follow, hint: part_follow_hint, flash_kb: 6, features: [camera], default: true }
   - { id: measure, file: parts/measure.yaml, label: part_measure, hint: part_measure_hint, flash_kb: 4, default: false }
   - { id: room_light, file: parts/room_light.yaml, label: part_light, hint: part_light_hint, flash_kb: 4, features: [camera], default: false }

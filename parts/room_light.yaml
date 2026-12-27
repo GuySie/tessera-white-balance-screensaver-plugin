@@ -8,3 +8,5 @@ room_tint:
       name: "Room tint light blue"
     pixels:
       name: "Room tint light pixels"
+    temperature:
+      name: "Room tint light temperature"

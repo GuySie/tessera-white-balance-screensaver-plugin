@@ -1,0 +1,5 @@
+# The part "Follow the room's light": what the face needs for its switch of the same name. While the face shows and the
+# screen's camera runs, the plugin reads the colour of the light it sees. It never starts the camera, and no picture leaves
+# the screen.
+room_tint:
+  follow: {}

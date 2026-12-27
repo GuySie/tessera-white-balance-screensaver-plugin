@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 
 namespace esphome::room_tint {
 
@@ -12,6 +13,10 @@ struct Rgb {
   // The colour as an RGB565 glass shows it: two tints with the same value look the same, and all ones is no tint.
   uint16_t rgb565() const { return static_cast<uint16_t>((r >> 3) << 11 | (g >> 2) << 5 | b >> 3); }
   bool none() const { return rgb565() == UINT16_MAX; }
+  // Far enough apart to see on the glass, and so to draw it anew for.
+  bool differs(const Rgb &other) const {
+    return std::abs(r - other.r) >= 6 || std::abs(g - other.g) >= 6 || std::abs(b - other.b) >= 6;
+  }
 };
 
 struct Light {

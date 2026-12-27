@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+- New: **Follow the room's light**. The screen's camera sets the warmth of the tint, slowly; you still set the strength.
+  Off until you turn it on. It needs the plugin Screen camera.
+- "Log the room's light" also gives the colour temperature the plugin works out.
+
 ## 0.2.0
 - New test tool "Log the room's light" (off): sensors for the colour of the light the screen's camera sees. The tint does
   not use it yet.
