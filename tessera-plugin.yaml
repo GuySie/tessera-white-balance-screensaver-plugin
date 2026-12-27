@@ -2,8 +2,8 @@
 # manual one: a person sets how warm and how strong. The photo is the step's own (`backdrop: true`), so Tessera keeps the
 # albums, the order and the timing.
 id: room_tint
-version: 0.1.0
-api: "0.14"
+version: 0.2.0
+api: "0.20"
 icon: image
 maintainer: GuySie
 license: MIT
@@ -27,6 +27,8 @@ savers:
       - { id: warmth, kind: number, min: -100, max: 100, step: 5, default: 40, label: warmth, hint: warmth_hint }
       - { id: strength, kind: number, min: 0, max: 100, step: 5, unit: "%", default: 60, label: strength, hint: strength_hint }
 
-# A test tool, off: what the tint costs this screen, as sensors in Home Assistant (README.md, "Measure what it costs").
+# Test tools, off: what the tint costs this screen, and the colour of the light its camera sees, as sensors in Home
+# Assistant (README.md, "Measure what it costs" and "Log the room's light").
 parts:
   - { id: measure, file: parts/measure.yaml, label: part_measure, hint: part_measure_hint, flash_kb: 4, default: false }
+  - { id: room_light, file: parts/room_light.yaml, label: part_light, hint: part_light_hint, flash_kb: 4, features: [camera], default: false }

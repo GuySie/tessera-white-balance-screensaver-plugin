@@ -27,10 +27,24 @@ PSRAM each needed at its peak. The photo flashes untinted for a moment each time
 
 It needs an ESP32. With Warmth or Strength at 0 there is no tint, so nothing is measured.
 
+## Log the room's light
+
+The part **Log the room's light** (off) is a test tool for a later version that follows the room. It needs the plugin
+Screen camera with **Light level and motion** on, and gives Home Assistant three sensors, every 5 seconds:
+
+- **light red** and **light blue**: how much red and blue the camera's sensor sees against green, before white balance.
+  A warm lamp gives more red and less blue than daylight.
+- **light pixels**: how many pixels counted as white or grey. With few, the two others say little; with none they are
+  unknown.
+
+It works whatever is on the glass, but never starts the camera itself: while the camera rests the sensors are unknown.
+No picture leaves the screen for it, and Tessera shows its camera dot while it reads.
+
 ## For makers
 
-`components/room_tint/tint.h` works out the colour and is free of LVGL and ESPHome:
+`components/room_tint/tint.h` and `room_light.h` work out the colours and are free of LVGL and ESPHome:
 
 ```sh
 g++ -std=c++17 -Wall -Wextra -Werror -I components tests/test_tint.cpp -o /tmp/test_tint && /tmp/test_tint
+g++ -std=c++17 -Wall -Wextra -Werror -I components tests/test_room_light.cpp -o /tmp/test_room_light && /tmp/test_room_light
 ```

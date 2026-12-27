@@ -19,6 +19,12 @@ CONF_TINTED_TIME = "tinted_time"
 CONF_PLAIN_PSRAM = "plain_psram"
 CONF_TINTED_PSRAM = "tinted_psram"
 
+# The part "Log the room's light" (parts/room_light.yaml).
+CONF_ROOM_LIGHT = "room_light"
+CONF_RED = "red"
+CONF_BLUE = "blue"
+CONF_PIXELS = "pixels"
+
 room_tint_ns = cg.esphome_ns.namespace("room_tint")
 RoomTint = room_tint_ns.class_("RoomTint", cg.Component)
 
@@ -47,13 +53,38 @@ MEASURE = cv.All(
     ),
 )
 
+RATIO = sensor.sensor_schema(
+    accuracy_decimals=3,
+    state_class=STATE_CLASS_MEASUREMENT,
+    entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
+)
+ROOM_LIGHT = cv.All(
+    # The image processor's statistics come from esp_video, which the plugin Screen camera brings.
+    cv.requires_component("esp_video_camera"),
+    cv.Schema(
+        {
+            cv.Required(CONF_RED): RATIO,
+            cv.Required(CONF_BLUE): RATIO,
+            cv.Required(CONF_PIXELS): sensor.sensor_schema(
+                accuracy_decimals=0,
+                state_class=STATE_CLASS_MEASUREMENT,
+                entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
+            ),
+        }
+    ),
+)
+
 
 def AUTO_LOAD(config):
-    return ["sensor"] if config and CONF_MEASURE in config else []
+    return ["sensor"] if config and (CONF_MEASURE in config or CONF_ROOM_LIGHT in config) else []
 
 
 CONFIG_SCHEMA = cv.Schema(
-    {cv.GenerateID(): cv.declare_id(RoomTint), cv.Optional(CONF_MEASURE): MEASURE}
+    {
+        cv.GenerateID(): cv.declare_id(RoomTint),
+        cv.Optional(CONF_MEASURE): MEASURE,
+        cv.Optional(CONF_ROOM_LIGHT): ROOM_LIGHT,
+    }
 ).extend(cv.COMPONENT_SCHEMA)
 
 
@@ -68,3 +99,7 @@ async def to_code(config):
             (var.set_tinted, CONF_TINTED_TIME, CONF_TINTED_PSRAM),
         ):
             cg.add(setter(await sensor.new_sensor(measure[time]), await sensor.new_sensor(measure[psram])))
+    if (light := config.get(CONF_ROOM_LIGHT)) is not None:
+        cg.add_define("USE_ROOM_TINT_LIGHT")
+        sensors = [await sensor.new_sensor(light[key]) for key in (CONF_RED, CONF_BLUE, CONF_PIXELS)]
+        cg.add(var.set_room_light(*sensors))

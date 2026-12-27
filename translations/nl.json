@@ -13,6 +13,8 @@
     "strength": "Sterkte",
     "strength_hint": "Hoe ver de foto naar dat licht toe gaat. 0 % is geen tint.",
     "part_measure": "Hertekenen meten",
-    "part_measure_hint": "Een testhulp: sensoren in Home Assistant voor wat de tint dit scherm kost. De foto flitst elke 30 seconden."
+    "part_measure_hint": "Een testhulp: sensoren in Home Assistant voor wat de tint dit scherm kost. De foto flitst elke 30 seconden.",
+    "part_light": "Kamerlicht loggen",
+    "part_light_hint": "Een testhulp: sensoren in Home Assistant voor de kleur van het licht dat de camera van het scherm ziet. Zet in Schermcamera Lichtniveau en beweging aan."
   }
 }

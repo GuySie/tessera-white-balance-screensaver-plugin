@@ -4,8 +4,11 @@
 #ifdef USE_ROOM_TINT_MEASURE
 #include <esp_heap_caps.h>
 #include <esp_timer.h>
-#include "esphome/core/log.h"
 #endif
+#ifdef USE_ROOM_TINT_LIGHT
+#include <esp_video_isp_pipeline.h>
+#endif
+#include "esphome/core/log.h"
 
 namespace esphome::room_tint {
 
@@ -51,9 +54,9 @@ void RoomTint::setup() {
   add_saver("tint", tessera::SaverStep::PHOTOS, [this]() { return new TintSaver(this); });
 }
 
-#ifdef USE_ROOM_TINT_MEASURE
-static const char *const TAG = "room_tint";
+[[maybe_unused]] static const char *const TAG = "room_tint";
 
+#ifdef USE_ROOM_TINT_MEASURE
 void RoomTint::redraw(lv_obj_t *glass, const Cost &cost, const char *what) {
   lv_obj_invalidate(glass);
   const size_t before = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
@@ -76,6 +79,53 @@ void RoomTint::measure(lv_obj_t *glass, lv_obj_t *tint) {
   redraw(glass, plain_, "without tint");
   lv_obj_remove_flag(tint, LV_OBJ_FLAG_HIDDEN);
   redraw(glass, tinted_, "with tint");
+}
+#endif
+
+#ifdef USE_ROOM_TINT_LIGHT
+// The light goes to Home Assistant this often, as the mean of the samples since the last time.
+static constexpr uint32_t PUBLISH_MS = 5000;
+// No sample for this long: the camera rests.
+static constexpr uint32_t STALE_MS = 10000;
+
+// A few samples a second of what the image processor already counts for the camera's own white balance. It only comes while
+// something else runs the camera (Screen camera's light level and motion, its video, a picture): this never starts it.
+void RoomTint::on_interval(uint32_t now_ms) {
+  // Large for the loop's stack, and used by this one task only.
+  static esp_video_isp_stats_t stats;
+  // Waits for nothing: the queue holds the first frame since the last look, or none.
+  const esp_err_t result = esp_video_isp_pipeline_dump_stats(&stats, 0);
+  if (result == ESP_ERR_INVALID_STATE) {
+    // No queue yet, or the camera started anew without it. Refused while the camera is not set up.
+    esp_video_isp_pipeline_start_dump_stats(1);
+  } else if (result == ESP_OK && (stats.flags & ESP_VIDEO_ISP_STATS_FLAG_AWB)) {
+    const auto &white = stats.awb.awb_result;
+    light_.add(white.white_patch_num, white.sum_r, white.sum_g, white.sum_b);
+    last_sample_ms_ = now_ms;
+    if (!sensing_) {
+      sensing_ = true;
+      last_publish_ms_ = now_ms;
+      tessera::capturing(this, tessera::Capture::SENSING, true);
+    }
+  }
+  if (!sensing_) return;
+  if (now_ms - last_sample_ms_ >= STALE_MS) {
+    sensing_ = false;
+    tessera::capturing(this, tessera::Capture::SENSING, false);
+    light_ = {};
+    publish_light_();  // unknown
+  } else if (light_.frames > 0 && now_ms - last_publish_ms_ >= PUBLISH_MS) {
+    last_publish_ms_ = now_ms;
+    publish_light_();
+    light_ = {};
+  }
+}
+
+void RoomTint::publish_light_() {
+  ESP_LOGD(TAG, "Room light: red %.3f, blue %.3f, %.0f pixels", light_.red_ratio(), light_.blue_ratio(), light_.pixels());
+  red_->publish_state(light_.red_ratio());
+  blue_->publish_state(light_.blue_ratio());
+  pixels_->publish_state(light_.pixels());
 }
 #endif
 

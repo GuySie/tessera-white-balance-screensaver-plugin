@@ -1,0 +1,10 @@
+# The part "Log the room's light": while the screen's camera runs, the colour of the light it sees goes to Home Assistant,
+# as the sensor sees it before white balance. It never starts the camera, and no picture leaves the screen.
+room_tint:
+  room_light:
+    red:
+      name: "Room tint light red"
+    blue:
+      name: "Room tint light blue"
+    pixels:
+      name: "Room tint light pixels"
