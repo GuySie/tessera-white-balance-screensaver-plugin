@@ -61,6 +61,29 @@ int main() {
     last = kelvin;
   }
 
+  // The Tab5's SC202CS with the wide filter: both runs at a white wall.
+  const struct {
+    float lamp, red, blue;
+    uint32_t pixels;
+  } tab5[] = {
+      {2200, 1.0122f, .3594f, 224000}, {2700, .8972f, .3627f, 359000}, {3000, .8321f, .3786f, 370000},
+      {3500, .7475f, .4088f, 399000},  {4500, .6420f, .4688f, 393000}, {5500, .5824f, .5206f, 321000},
+      {6500, .5421f, .5616f, 321000},  {2200, 1.0122f, .3596f, 225549}, {2700, .8965f, .3631f, 362212},
+      {3000, .8317f, .3790f, 372690},  {3500, .7468f, .4093f, 402860}, {4500, .6409f, .4694f, 397162},
+      {5500, .5807f, .5212f, 331791},  {6500, .5415f, .5617f, 328032},
+  };
+  for (const auto &m : tab5) {
+    const float kelvin = kelvin_of(seen(m.red, m.blue, m.pixels), SC202CS_WIDE);
+    printf("Tab5      %4.0f K reads %4.0f K\n", m.lamp, kelvin);
+    expect(std::fabs(kelvin - m.lamp) <= 60, "the Tab5 within 60 K of the lamp");
+  }
+  expect(kelvin_of(seen(1.0062f, .5123f, 1), SC202CS_WIDE) == 0 && kelvin_of(seen(1.05f, .35f, 1900), SC202CS_WIDE) == 0,
+         "a dark room says nothing on the Tab5");
+  RoomColour tab;
+  tab.set_camera(SC202CS_WIDE);
+  tab.add(seen(.8972f, .3627f, 359000), 1000);
+  expect(std::fabs(tab.kelvin() - 2700) < 60, "the camera's own table over time");
+
   // Over time, a reading every five seconds.
   const RoomLight cool = seen(.5877f, .7197f, 49735), warm = seen(.8794f, .5562f, 36848), dim = seen(.85f, .61f, 2);
   RoomColour room;

@@ -23,6 +23,10 @@ CONF_TINTED_PSRAM = "tinted_psram"
 # The part "Follow the room's light" (parts/follow.yaml).
 CONF_FOLLOW = "follow"
 
+# The board, which says what camera sensor the screen has: the SC202CS sees colours its own way (room_colour.h).
+CONF_BOARD = "board"
+SC202CS_BOARDS = ("tab5", "reterminald1001")
+
 # The part "Log the room's light" (parts/room_light.yaml).
 CONF_ROOM_LIGHT = "room_light"
 CONF_RED = "red"
@@ -94,6 +98,7 @@ def AUTO_LOAD(config):
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(): cv.declare_id(RoomTint),
+        cv.Optional(CONF_BOARD): cv.string,
         cv.Optional(CONF_MEASURE): MEASURE,
         cv.Optional(CONF_FOLLOW): cv.All(CAMERA, cv.Schema({})),
         cv.Optional(CONF_ROOM_LIGHT): ROOM_LIGHT,
@@ -114,6 +119,8 @@ async def to_code(config):
             cg.add(setter(await sensor.new_sensor(measure[time]), await sensor.new_sensor(measure[psram])))
     if CONF_FOLLOW in config or CONF_ROOM_LIGHT in config:
         cg.add_define("USE_ROOM_TINT_CAMERA")
+        if config.get(CONF_BOARD) in SC202CS_BOARDS:
+            cg.add_define("USE_ROOM_TINT_SC202CS")
     if (light := config.get(CONF_ROOM_LIGHT)) is not None:
         cg.add_define("USE_ROOM_TINT_LIGHT")
         sensors = [await sensor.new_sensor(light[key]) for key in (CONF_RED, CONF_BLUE, CONF_PIXELS, CONF_TEMPERATURE)]

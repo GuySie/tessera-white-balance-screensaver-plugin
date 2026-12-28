@@ -33,6 +33,8 @@ What to expect:
 - A room with strong colours, or coloured lamps, can lead it astray.
 - It was measured with the camera of the Guition JC8012P4A1 (an OV02C10). Another camera sees colours a little
   differently, so there it may come out too warm or too cool.
+- This test version also knows the camera of the M5Stack Tab5 (an SC202CS), but only together with the
+  [test version of Screen camera](https://github.com/GuySie/tessera-screen-camera-tab5-test).
 - The camera is read only while such a photo shows. No picture leaves the screen for it, and Tessera shows its camera dot.
 
 ## Good to know

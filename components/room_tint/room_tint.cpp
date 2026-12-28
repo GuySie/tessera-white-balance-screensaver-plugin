@@ -7,6 +7,9 @@
 #endif
 #ifdef USE_ROOM_TINT_CAMERA
 #include <esp_video_isp_pipeline.h>
+#ifdef USE_ROOM_TINT_SC202CS
+#include <esp_ipa.h>
+#endif
 #endif
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
@@ -14,6 +17,8 @@
 namespace esphome::room_tint {
 
 namespace ui = tessera::ui;
+
+[[maybe_unused]] static const char *const TAG = "room_tint";
 
 // A face that follows the room draws the photo anew at most this often: it takes the glass a good half second.
 static constexpr uint32_t REDRAW_MS = 60000;
@@ -79,9 +84,16 @@ class TintSaver : public tessera::Saver {
 
 void RoomTint::setup() {
   add_saver("tint", tessera::SaverStep::PHOTOS, [this]() { return new TintSaver(this); });
+#if defined(USE_ROOM_TINT_CAMERA) && defined(USE_ROOM_TINT_SC202CS)
+  // Its table was measured with a wider white filter than Screen camera's own. Without that filter the camera sees
+  // other values, and the plugin does what it did before the table.
+  const esp_ipa_config_t *config = esp_ipa_pipeline_get_config("SC202CS");
+  const bool wide = config != nullptr && config->awb != nullptr && config->awb->range.bg_min < 0.35f &&
+                    config->awb->range.rg_max > 1.05f;
+  if (wide) room_.set_camera(SC202CS_WIDE);
+  ESP_LOGI(TAG, "Camera SC202CS: %s", wide ? "its own colour table" : "ordinary white filter, so not its own colour table");
+#endif
 }
-
-[[maybe_unused]] static const char *const TAG = "room_tint";
 
 #ifdef USE_ROOM_TINT_MEASURE
 void RoomTint::redraw(lv_obj_t *glass, const Cost &cost, const char *what) {

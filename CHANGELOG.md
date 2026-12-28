@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.100
+- **Test version** for the M5Stack Tab5, with the test version of Screen camera (0.9.101). **Follow the room's light**
+  uses colours measured with the Tab5's own camera there, down to 2200 K, and a dark room keeps the last colour instead
+  of counting as very warm. Other screens work as in 0.4.0.
+
 ## 0.4.0
 - **Follow the room's light** leaves photos untinted by day (light of about 5000 K and up). Below that the tint comes in
   slowly, and very warm lamps get a fuller match than before.
