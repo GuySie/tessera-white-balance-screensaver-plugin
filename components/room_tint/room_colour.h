@@ -25,7 +25,8 @@ constexpr float ENOUGH_PIXELS = 2000;
 // strong lean counts.
 constexpr float A_FEW_PIXELS = 100;
 constexpr float VERY_WARM_RATIO = 1.40f, VERY_WARM_RATIO_HARDLY_A_PIXEL = 1.48f;
-constexpr float VERY_WARM_K = 2500;
+// How warm exactly cannot be told: about the mean of that living room.
+constexpr float VERY_WARM_K = 2300;
 
 // The colour temperature, or 0 when this light says nothing about it.
 inline float kelvin_of(const RoomLight &light) {

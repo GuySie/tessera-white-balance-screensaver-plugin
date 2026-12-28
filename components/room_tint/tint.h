@@ -24,7 +24,7 @@ struct Light {
 };
 
 // The light that leaves a photo alone, and the ends of the warmth scale: a warm lamp and a blue sky.
-constexpr float NEUTRAL_K = 6500.0f, WARMEST_K = 2500.0f, COOLEST_K = 10000.0f;
+constexpr float NEUTRAL_K = 6500.0f, WARMEST_K = 2200.0f, COOLEST_K = 10000.0f;
 
 // The colour of a black body of this temperature in linear sRGB: the Planckian locus of Kim et al. (2002), good from
 // 1667 K to 25000 K.
@@ -47,6 +47,17 @@ inline float kelvin_of(float warmth) {
   const float part = std::clamp(warmth, -100.0f, 100.0f) / 100.0f;
   const float neutral = 1e6f / NEUTRAL_K, end = 1e6f / (part < 0 ? COOLEST_K : WARMEST_K);
   return 1e6f / (neutral + (end - neutral) * std::fabs(part));
+}
+
+// Light in the room from here on is day: the eye takes it for white, so a photo needs no tint.
+constexpr float DAY_K = 5000.0f;
+
+// The light a photo is matched to in a room of `kelvin`: the room's own at the warm end, less and less of it towards day,
+// and none from there on. Even steps for the eye, so dusk brings the tint slowly.
+inline float match_of(float kelvin) {
+  const float warmest = 1e6f / WARMEST_K, day = 1e6f / DAY_K, neutral = 1e6f / NEUTRAL_K;
+  const float part = std::clamp((1e6f / kelvin - day) / (warmest - day), 0.0f, 1.0f);
+  return 1e6f / (neutral + (warmest - neutral) * part);
 }
 
 // The tint for a light of `kelvin`, `strength` percent of the way there. The brightest channel stays whole, so the photo

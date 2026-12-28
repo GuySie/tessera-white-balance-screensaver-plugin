@@ -41,10 +41,29 @@ int main() {
       expect(c.b == 255 && c.g >= c.r, "cool: blue whole, red least");
       expect(w.b <= last_warm.b && w.g <= last_warm.g, "warmer takes more blue and green");
       expect(c.r <= last_cool.r && c.g <= last_cool.g, "cooler takes more red and green");
-      expect(w.b >= 64 && c.r >= 64, "no channel goes out");
+      expect(w.b >= 48 && c.r >= 64, "no channel goes out");
       last_warm = w;
       last_cool = c;
     }
+  }
+
+  // A photo in the room's light: all of a warm lamp, nothing by day, and one way in between.
+  expect(std::fabs(match_of(WARMEST_K) - WARMEST_K) < 1 && std::fabs(match_of(1800) - WARMEST_K) < 1, "a warm lamp is matched");
+  expect(std::fabs(match_of(2300) - 2300) < 30, "very warm light is matched");
+  for (const float day : {5000.0f, 5270.0f, 6500.0f, 9000.0f}) expect(tint_of(match_of(day), 100).none(), "no tint by day");
+  float last = match_of(WARMEST_K);
+  Rgb before = tint_of(last, 100);
+  for (float kelvin = WARMEST_K; kelvin <= 5000; kelvin += 50) {
+    const float match = match_of(kelvin);
+    const Rgb now = tint_of(match, 100);
+    expect(match >= last - 0.5f && match >= kelvin - 1, "cooler light, less tint, and never more than the light's own");
+    expect(now.b - before.b <= 8, "no jump");
+    last = match;
+    before = now;
+  }
+  for (const float k : {2200.0f, 2300.0f, 2700.0f, 3000.0f, 3500.0f, 4000.0f, 4500.0f, 5000.0f}) {
+    const Rgb c = tint_of(match_of(k), 100);
+    printf("room %4.0f K: matched to %4.0f K, %3d %3d %3d\n", k, match_of(k), c.r, c.g, c.b);
   }
 
   // What the glass shows.

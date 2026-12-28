@@ -17,7 +17,7 @@
     "part_light": "Log the room's light",
     "part_light_hint": "A test tool: sensors in Home Assistant for the colour of the light the screen's camera sees. Turn on Light level and motion in Screen camera.",
     "follow": "Follow the room's light",
-    "follow_hint": "The screen's camera sets the warmth, slowly. Without a camera, or before it has seen the room, your own Warmth holds. Needs the plugin Screen camera with Light level and motion on.",
+    "follow_hint": "The screen's camera sets the warmth, slowly. No tint by day. Without a camera, or before it has seen the room, your own Warmth holds. Needs the plugin Screen camera with Light level and motion on.",
     "part_follow_hint": "Reads the colour of the room's light from the screen's camera while the face shows. No picture leaves the screen."
   }
 }

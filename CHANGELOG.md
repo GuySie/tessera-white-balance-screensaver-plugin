@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+- **Follow the room's light** leaves photos untinted by day (light of about 5000 K and up). Below that the tint comes in
+  slowly, and very warm lamps get a fuller match than before.
+- **Warmth** goes further: 100 is now 2200 K instead of 2500 K. The same number above 0 is a little warmer than it was.
+
 ## 0.3.1
 - Fixed: under very warm lamps, **Follow the room's light** could take the light for unreadable and keep an older colour,
   such as that of daylight.

@@ -17,7 +17,7 @@
     "part_light": "Kamerlicht loggen",
     "part_light_hint": "Een testhulp: sensoren in Home Assistant voor de kleur van het licht dat de camera van het scherm ziet. Zet in Schermcamera Lichtniveau en beweging aan.",
     "follow": "Volg het licht in de kamer",
-    "follow_hint": "De camera van het scherm bepaalt de warmte, langzaam. Zonder camera, of zolang die de kamer nog niet heeft gezien, geldt je eigen Warmte. Vraagt de plugin Schermcamera met Lichtniveau en beweging aan.",
+    "follow_hint": "De camera van het scherm bepaalt de warmte, langzaam. Overdag geen tint. Zonder camera, of zolang die de kamer nog niet heeft gezien, geldt je eigen Warmte. Vraagt de plugin Schermcamera met Lichtniveau en beweging aan.",
     "part_follow_hint": "Leest de kleur van het licht in de kamer uit de camera van het scherm zolang de foto's te zien zijn. Er gaat geen beeld van het scherm af."
   }
 }

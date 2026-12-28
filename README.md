@@ -9,7 +9,7 @@ room's own light. Set the tint yourself, or let the screen's camera follow the l
 2. Open the screen's **Settings** and the **Screensaver** card. Turn on **Show in standby** (the screen needs **Auto
    standby** on too).
 3. Click the **Photos** step, choose a folder of Home Assistant's media, and choose **Room tint** under **Face**.
-4. Set **Warmth**: above 0 for a room with warm lamps, below 0 for cool daylight.
+4. Set **Warmth**: above 0 for a room with warm lamps (100 is 2200 K), below 0 for cool daylight.
 5. Set **Strength**: 0 % leaves the photo as it is, 100 % goes all the way to that light.
 
 ## Follow the room's light
@@ -25,8 +25,9 @@ What to expect:
 
 - It is slow on purpose: a lamp you switch on takes up to five minutes to show. The photo is drawn anew at most once a
   minute, and only for a change you can see.
-- It follows light from about 2700 K (warm lamps) to 6500 K (daylight, no tint). Anything warmer, such as candle-like
-  light, counts as 2500 to 2700 K.
+- By day there is no tint: from about 5000 K the light in the room looks white. Below that the tint comes in slowly, up
+  to a full match under very warm lamps (2200 to 2300 K).
+- Light warmer than about 2700 K is hard for the camera to tell apart, so very warm light counts as 2300 K.
 - When the room is too dim to say anything, the last colour stays. Until the camera has seen the room, or without one,
   your own **Warmth** holds.
 - A room with strong colours, or coloured lamps, can lead it astray.

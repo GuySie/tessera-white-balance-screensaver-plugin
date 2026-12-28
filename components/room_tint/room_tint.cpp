@@ -56,7 +56,7 @@ class TintSaver : public tessera::Saver {
   // The person's own warmth, also while the room's light is not known.
   Rgb wanted_() const {
     const bool room = follow_ && plugin_->room().known();
-    return tint_of(room ? plugin_->room().kelvin() : kelvin_of(warmth_), strength_);
+    return tint_of(room ? match_of(plugin_->room().kelvin()) : kelvin_of(warmth_), strength_);
   }
 
   void paint_(const Rgb &colour) {
